@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candid Girl Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #Fdfbf7;
+            --card-bg: #ffffff;
+            --text-main: #4a4a4a;
+            --accent: #8c7b75; /* สีน้ำตาลตุ่นๆ แนวเอิร์ธโทน */
+            --highlight: #d4c4bd;
+            --button-col: #6b705c; /* เขียวมะกอก */
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .camera-frame {
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 2px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+            position: relative;
+        }
+
+        /* Polaroid Effect */
+        .camera-frame::before {
+            content: "";
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 80px;
+            border: 1px solid #f0f0f0;
+            pointer-events: none;
+        }
+
+        h1 {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        p.subtitle {
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            font-size: 0.9rem;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            background: #fafafa;
+            color: var(--text-main);
+            font-family: 'Prompt', sans-serif;
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+            box-sizing: border-box;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            background: #fff;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+        }
+
+        .random-btn {
+            background-color: #e3e3e3;
+            color: #555;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .gen-btn {
+            background-color: var(--button-col);
+            color: white;
+            flex: 2;
+        }
+
+        .copy-btn {
+            background-color: var(--accent);
+            color: white;
+            flex: 1;
+        }
+
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+        button:active { transform: translateY(1px); }
+
+        .result-box {
+            background-color: #fafafa;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        .credit {
+            font-size: 0.7rem;
+            color: #ccc;
+            margin-top: 30px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="camera-frame">
+        <h1>📸 Candid Girl Generator</h1>
+        <p class="subtitle">สุ่มช็อตเผลอๆ ชีวิตประจำวัน & ท่องเที่ยว</p>
+
+        <button class="random-btn" onclick="randomize()">🎲 สุ่มช็อตเด็ด (Random 1-100)</button>
+
+        <div class="input-group">
+            <label>🧍‍♀️ 1. ท่าทาง/อารมณ์ (Theme)</label>
+            <input type="number" id="n1" min="1" max="100" placeholder="ใส่เลข 1-100">
+        </div>
+        <div class="input-group">
+            <label>👜 2. ของประกอบฉาก (Collab/Props)</label>
+            <input type="number" id="n2" min="1" max="100" placeholder="ใส่เลข 1-100">
+        </div>
+        <div class="input-group">
+            <label>🏡 3. สถานที่ (Location)</label>
+            <input type="number" id="n3" min="1" max="100" placeholder="ใส่เลข 1-100">
+        </div>
+
+        <div class="btn-row">
+            <button class="gen-btn" onclick="generate()">📸 ลั่นชัตเตอร์</button>
+            <button class="copy-btn" onclick="copyText()">📋 คัดลอก</button>
+        </div>
+
+        <div class="result-box" id="output">
+            (พร้อมถ่ายภาพ...)
+        </div>
+        
+        <div class="credit">Natural Life & Travel Style</div>
+    </div>
+
+    <script>
+        const themes = [
+            "สาวง่วงหลังเลิกงาน", "สาวตื่นสายวันหยุด", "สาวเดินตลาดเช้าแบบไม่แต่งหน้า", "สาวจิบกาแฟหน้าบ้าน", "สาวใส่เสื้อยืดตัวโคร่ง", "สาวผมยุ่งเพิ่งตื่น", "สาวเดินเล่นหน้าหอ", "สาวใส่รองเท้าแตะออกไปซื้อของ", "สาวนั่งรอรถแบบเบื่อ ๆ", "สาวถือถุงของจากเซเว่น",
+            "สาวกินข้าวคนเดียว", "สาวถ่ายกระจกห้องน้ำ", "สาวถ่ายเงาตัวเองบนพื้น", "สาวเดินหลบแดด", "สาวถือร่มแบบงง ๆ", "สาวใส่แว่นกันแดดใหญ่เกินหน้า", "สาวนั่งเล่นมือถือ", "สาวยืนรอเพื่อน", "สาวยืนงง ๆ กับแผนที่", "สาวหลงทาง",
+            "สาวแบกกระเป๋าหนัก", "สาวถ่ายรูปอาหารก่อนกิน", "สาวกำลังจะกินแต่โดนถ่าย", "สาวใส่หมวกแก้แดด", "สาวนั่งริมหน้าต่าง", "สาวยืนพิงกำแพง", "สาวยิ้มเขิน ๆ", "สาวหัวเราะคนเดียว", "สาวทำหน้ามึน", "สาวทำหน้าคิดอะไรอยู่",
+            "สาวเดินเร็วเพราะสาย", "สาวหลบฝน", "สาวเปียกฝนเล็กน้อย", "สาวถือแก้วน้ำเย็น", "สาวนั่งพักขา", "สาวนั่งบนบันได", "สาวเดินช้า ๆ ดูวิว", "สาวยืนดูฟ้า", "สาวมองพระอาทิตย์ตก", "สาวยืนถ่ายรูปวิวแต่โดนถ่ายซ้อน",
+            "สาวเผลอหลับ", "สาวกำลังยืดเส้น", "สาวถอดรองเท้านั่งพัก", "สาวถือหมวกในมือ", "สาวสะพายกระเป๋าผ้า", "สาวใส่เสื้อฮู้ด", "สาวใส่เสื้อกันฝน", "สาวใส่เสื้อกล้ามวันร้อน", "สาวใส่เสื้อเชิ้ตหลวม", "สาวปล่อยผมธรรมชาติ",
+            "สาวมัดผมลวก ๆ", "สาวถักเปียหลวม", "สาวนั่งรถสาธารณะ", "สาวยืนรอรถเมล์", "สาวนั่งริมถนน", "สาวยืนซื้อของข้างทาง", "สาวถือขนม", "สาวถือไอศกรีม", "สาวถือถุงผลไม้", "สาวนั่งคาเฟ่เงียบ ๆ",
+            "สาวเดินคาเฟ่แบบไม่ได้ตั้งใจถ่าย", "สาวเปิดประตูร้าน", "สาวกำลังจ่ายเงิน", "สาวเดินออกจากร้าน", "สาวยืนมองเมนู", "สาวถือกล้องแต่ไม่ได้ถ่าย", "สาวสะพายกล้อง", "สาวถือหูฟัง", "สาวใส่หูฟังเดินเล่น", "สาวฟังเพลงแล้วโยกหัว",
+            "สาวเหม่อมองถนน", "สาวยืนรอไฟเขียว", "สาวเดินข้ามถนน", "สาวยืนริมทางเท้า", "สาวนั่งริมคลอง", "สาวเดินสวนสาธารณะ", "สาวนั่งม้านั่ง", "สาวเล่นกับใบไม้", "สาวเหยียบเงาตัวเอง", "สาวถ่ายรูปเท้า",
+            "สาวถ่ายรูปมือ", "สาวถือดอกไม้ข้างทาง", "สาวเก็บดอกไม้", "สาวนั่งรถไฟ", "สาวมองออกนอกหน้าต่างรถ", "สาวยืนริมหน้าต่างร้าน", "สาวถือถุงผ้าใบเล็ก", "สาวใส่เสื้อบ้าน ๆ", "สาวถ่ายรูปแบบไม่มองกล้อง", "สาวหลบกล้อง",
+            "สาวเผลอมองกล้อง", "สาวยิ้มมุมปาก", "สาวทำหน้าธรรมดามาก", "สาวทำหน้ามึนโลก", "สาวกำลังเดินผ่านเฟรม", "สาวโผล่เข้ามาในเฟรม", "สาวยืนครึ่งตัวหลุดเฟรม", "สาวอยู่มุมภาพ", "สาวถ่ายติดเงาคนอื่น", "สาวถ่ายภาพเหมือนเผลอ ๆ แต่สวย"
+        ];
+
+        const collabs = [
+            "กาแฟแก้วกระดาษ", "ชานม", "ขวดน้ำ", "ถุงผ้า", "หนังสือ", "สมุดโน้ต", "โทรศัพท์มือถือ", "หูฟัง", "กล้องฟิล์ม", "กล้องดิจิทัลเล็ก",
+            "แว่นกันแดด", "หมวก", "ร่ม", "ไอศกรีม", "ขนมปัง", "โดนัท", "ถุงขนม", "ดอกไม้", "ใบไม้", "กล่องอาหาร",
+            "กล่องพัสดุ", "แผนที่", "กระเป๋าเป้", "กระเป๋าสะพาย", "กระเป๋าผ้า", "รองเท้าแตะ", "รองเท้าผ้าใบ", "สมาร์ทวอทช์", "นาฬิกาข้อมือ", "สร้อยคอเรียบ ๆ",
+            "ผ้าพันคอ", "แจ็คเก็ต", "เสื้อฮู้ด", "หนังสือพิมพ์", "นิตยสาร", "โปสการ์ด", "ปากกา", "แก้วน้ำเย็น", "แก้วน้ำร้อน", "แฟ้มเอกสาร",
+            "ถุงผลไม้", "ต้นไม้กระถาง", "เก้าอี้", "ม้านั่ง", "บันได", "หน้าต่าง", "ประตู", "กระจก", "ป้ายถนน", "ป้ายร้าน",
+            "ไฟถนน", "เงาแดด", "แสงสะท้อน", "พื้นเปียกฝน", "แอ่งน้ำ", "รถจักรยาน", "รถมอเตอร์ไซค์", "รถเมล์", "รถไฟ", "ทางม้าลาย",
+            "สะพาน", "รั้ว", "กำแพงปูน", "กำแพงอิฐ", "กราฟฟิตี้", "ป้ายไฟ", "ไฟนีออน", "ต้นไม้ใหญ่", "ดอกไม้ริมทาง", "ฟ้าเมฆ",
+            "พระอาทิตย์", "แสงเย็น", "แสงเช้า", "เงาคน", "เงาตึก", "ลมพัดผม", "ผมปลิว", "เสื้อปลิว", "กระดาษปลิว", "ถุงพลาสติก",
+            "หนังสือเปิดค้าง", "โน้ตติดผนัง", "สติ๊กเกอร์", "ป้ายราคาสินค้า", "เมนูอาหาร", "ถาดอาหาร", "แก้วน้ำแข็ง", "หลอดดูด", "ทิชชู่", "หน้าจอโทรศัพท์เปิดค้าง",
+            "แอปแผนที่", "แอปเพลง", "สายหูฟังพันกัน", "กล่องของขวัญ", "ถุงของฝาก", "ดอกไม้แห้ง", "สมุดสเก็ตช์", "พู่กัน", "สีเลอะมือ", "รอยนิ้วมือบนกระจก"
+        ];
+
+        const locations = [
+            "หน้าบ้าน", "ระเบียง", "หน้าหอพัก", "ห้องเช่า", "ลิฟต์", "โถงทางเดิน", "บันได", "ทางเดินตึก", "ร้านสะดวกซื้อ", "หน้าร้านสะดวกซื้อ",
+            "ตลาดเช้า", "ตลาดเย็น", "แผงลอย", "ร้านกาแฟเล็ก", "คาเฟ่เงียบ ๆ", "ร้านอาหารข้างทาง", "ร้านอาหารเล็ก", "ฟู้ดคอร์ท", "ร้านเบเกอรี่", "หน้าร้านปิด",
+            "หน้าร้านเปิดใหม่", "ทางเท้า", "ป้ายรถเมล์", "ป้ายรถไฟ", "สถานีรถไฟ", "สถานีรถไฟฟ้า", "รถเมล์", "รถไฟ", "สะพานลอย", "ทางม้าลาย",
+            "ถนนซอย", "ถนนใหญ่", "หน้าตึกเก่า", "ตึกออฟฟิศ", "ลานจอดรถ", "ใต้ตึก", "สวนสาธารณะ", "สนามหญ้า", "ริมคลอง", "ริมแม่น้ำ",
+            "ริมทะเล", "ชายหาดเงียบ", "จุดชมวิว", "ทางเดินเขา", "ร้านของฝาก", "เมืองเก่า", "ย่านชุมชน", "ย่านคนเดิน", "ย่านตลาดกลางคืน", "ถนนไฟนีออน",
+            "ร้านเปิดดึก", "ร้านปิดดึก", "หน้าโรงหนัง", "โรงหนังเล็ก", "หน้าโรงแรม", "ล็อบบี้โรงแรม", "โฮสเทล", "ห้องพัก", "ระเบียงโรงแรม", "สระว่ายน้ำ",
+            "ทางเดินริมสระ", "ดาดฟ้า", "Rooftop", "ระเบียงคาเฟ่", "ร้านริมถนน", "ร้านริมคลอง", "ร้านริมทะเล", "ทางเดินไม้", "สะพานไม้", "บ้านไม้",
+            "บ้านปูน", "หน้าบ้านคนอื่น", "หน้ารั้ว", "หน้ากำแพง", "กำแพงกราฟฟิตี้", "ลานโล่ง", "ลานกิจกรรม", "งานวัด", "งานตลาดนัด", "งานแฟร์",
+            "ทางเดินตลาด", "แผงดอกไม้", "ร้านต้นไม้", "สวนดอกไม้", "ลานหญ้า", "ลานจอดจักรยาน", "ทางเดินคนเดียว", "มุมเงียบ", "มุมอับแสง", "มุมแดดแรง",
+            "หน้าต่างร้าน", "กระจกตึก", "โถงสถานี", "ทางเดินยาว", "ทางแยก", "จุดรอ", "จุดพัก", "จุดหลบฝน", "จุดถ่ายรูปเผลอ ๆ", "ที่ที่เดินผ่านแล้วหยุดถ่าย"
+        ];
+
+        function randomize() {
+            document.getElementById('n1').value = Math.floor(Math.random() * 100) + 1;
+            document.getElementById('n2').value = Math.floor(Math.random() * 100) + 1;
+            document.getElementById('n3').value = Math.floor(Math.random() * 100) + 1;
+        }
+
+        function generate() {
+            const i1 = parseInt(document.getElementById('n1').value);
+            const i2 = parseInt(document.getElementById('n2').value);
+            const i3 = parseInt(document.getElementById('n3').value);
+
+            if (!i1 || !i2 || !i3 || i1>100 || i2>100 || i3>100) {
+                alert("กรุณาใส่เลข 1-100 ให้ครบทุกช่องครับ 📸");
+                return;
+            }
+
+            // Creating the prompt sentence: Theme + with Collab + at Location
+            const txt = `${themes[i1-1]} กับ ${collabs[i2-1]} ที่ ${locations[i3-1]}`;
+            document.getElementById('output').innerText = txt;
+        }
+
+        function copyText() {
+            const text = document.getElementById('output').innerText;
+            if (text.includes("พร้อมถ่าย")) {
+                alert("กดลั่นชัตเตอร์ก่อนนะครับ 📸");
+                return;
+            }
+            navigator.clipboard.writeText(text).then(() => {
+                alert("คัดลอก Prompt เรียบร้อย! ✅");
+            });
+        }
+    </script>
+</body>
+</html>
